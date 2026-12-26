@@ -349,6 +349,13 @@ where
                     let distance = self
                         .metric
                         .distance(q, &self.features[node_to_visit as usize]);
+                    // Fast reject: nearest is sorted ascending, so if it is full and this
+                    // neighbor is no closer than the worst kept neighbor, skip binary search.
+                    if searcher.nearest.len() == cap
+                        && distance >= searcher.nearest.last().unwrap().distance
+                    {
+                        continue;
+                    }
                     // Attempt to insert into nearest queue.
                     let pos = searcher.nearest.partition_point(|n| n.distance <= distance);
                     if pos != cap {
